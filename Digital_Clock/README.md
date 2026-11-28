@@ -22,9 +22,8 @@ Term project for **EC2L103 – Digital Electronic Circuits**, Department of Elec
 - **Stopwatch** with centiseconds and **4 stored laps**
 - **Countdown timer** with preset restore and an LED countdown bar for the last 16 seconds
 - **Edit with +1 / −1 buttons**: no binary entry on the switches, and the edited digits blink
-- **Hourly chime** (LEDs flash and the buzzer sounds)
+- **Hourly chime** (the LEDs flash at every full hour)
 - **4-level display brightness** using PWM
-- Optional **buzzer** on Pmod JA1
 
 ---
 
@@ -70,7 +69,7 @@ While the alarm is ringing, `BTNC` and `BTNL` always belong to the alarm, in any
                                    ├─► alarm_mode ──┤
                                    ├─► stopwatch ───┼─► display mux ─► display_driver ─► 7-segment
                                    └─► timer_mode ──┘
-                                        └─► alert logic ─► 16 LEDs + buzzer
+                                        └─► alert logic ─► 16 LEDs
 ```
 
 Every mode produces the same kind of output, **four decimal digits and four decimal points**, so one display driver serves all of them. The top module only chooses which mode is shown and which one receives the button presses.
@@ -83,7 +82,7 @@ Every mode produces the same kind of output, **four decimal digits and four deci
 Digital-Clock/
 ├── README.md
 └── Digital_Clock/
-    ├── digital_clock_top.v   # top module: connects everything, display mux, LEDs, buzzer
+    ├── digital_clock_top.v   # top module: connects everything, display mux, LEDs
     ├── tick_generator.v      # 10 ms tick, 1 s tick, blink signals from the 100 MHz clock
     ├── button_pulse.v        # synchroniser + debounce, one clock-wide pulse per press
     ├── clock_mode.v          # time and calendar counters, leap year, editing, 12/24 h
@@ -100,7 +99,7 @@ Digital-Clock/
 
 | Module | Purpose |
 |---|---|
-| `digital_clock_top` | Top module. Connects all blocks, routes buttons to the active mode, selects the display source, drives LEDs and buzzer |
+| `digital_clock_top` | Top module. Connects all blocks, routes buttons to the active mode, selects the display source, drives the LEDs |
 | `tick_generator` | Counts clock cycles to make a 10 ms pulse, a 1 s pulse and blinking levels (1 Hz, 5 Hz) |
 | `button_pulse` | Passes a button through two flip-flops, accepts it after 10 ms of stable level, and outputs one pulse per press |
 | `clock_mode` | Chained counters from seconds up to year, leap-year rule, field editing, four views |
@@ -130,15 +129,9 @@ The clock starts at **01/01/2026 00:00:00** after power-up or reprogramming.
 3. Set `SW[0] = 0` to finish editing. Use `SW[13:12]` to look at the different views.
 4. For the alarm, set `SW[15:14] = 01`, edit the time with `SW[0] = 1`, then turn on `SW[4]` to arm it.
 
-### Optional buzzer
-
-Connect a buzzer to **Pmod JA1**. It beeps at about 760 Hz in the 5 Hz flash rhythm. The design works without it.
-
----
-
 ## Verilog concepts used
 
-- Continuous `assign` for ring detection, the display multiplexer, LED and buzzer logic
+- Continuous `assign` for ring detection, the display multiplexer, LED logic
 - Conditional operator `?:` for counter wrap-around, 12/24-hour conversion and the 4-way display mux
 - Concatenation `{ }` for lap words and the 16-bit BCD bus
 - Arithmetic, relational and equality operators for counters, leap year and alarm match

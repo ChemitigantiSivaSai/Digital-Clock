@@ -8,8 +8,7 @@ module digital_clock_top #(
     output wire [6:0] seg,
     output wire dp,
     output wire [3:0] an,
-    output wire [15:0] led,
-    output wire buzzer
+    output wire [15:0] led
 );
     // switch names
     wire [1:0] mode = sw[15:14];
@@ -103,13 +102,9 @@ module digital_clock_top #(
         .clk(clk), .bcd(bcd_sel), .dp_in(dp_sel), .blank(blank), .brightness(bright),
         .seg(seg), .dp(dp), .an(an));
 
-    // alerts: LEDs + buzzer
+    // alerts: LEDs
     wire chime = chime_en & (minute == 0) & (second < 2);     
     wire alert = alarm_ring | timer_done | chime;
-
-    reg [16:0] tone_cnt = 0;
-    always @(posedge clk) tone_cnt <= tone_cnt + 1;           
-    assign buzzer = alert & blink_fast & tone_cnt[16];
 
     wire [15:0] led_idle = timer_bar | {mode, 14'b0} | (mode_stop ? {12'b0, lap_leds} : 16'b0);
     assign led = alert ? (blink_fast ? 16'hFFFF : 16'h0000) : led_idle;
