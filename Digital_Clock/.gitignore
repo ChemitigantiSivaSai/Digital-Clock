@@ -1,0 +1,11 @@
+vivado/
+*.jou
+*.log
+*.str
+*.backup.*
+.Xil/
+tbsim
+*.vcd
+*.aux
+*.out
+*.toc
