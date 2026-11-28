@@ -1,5 +1,5 @@
 module digital_clock_top #(
-    parameter CYCLES_PER_CS = 1_000_000,   // testbench overrides these
+    parameter CYCLES_PER_CS = 1_000_000,   
     parameter DEBOUNCE_CYCLES = 1_000_000
 )(
     input  wire clk,
