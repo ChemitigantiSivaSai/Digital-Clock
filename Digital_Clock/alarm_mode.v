@@ -1,16 +1,16 @@
 module alarm_mode (
-    input  wire clk,
-    input  wire blink_slow,
-    input  wire set_en,
-    input  wire armed,
-    input  wire [1:0]  view,
-    input  wire [2:0]  field,
-    input  wire [4:0]  cur_hour,
-    input  wire [5:0]  cur_min,
-    input  wire btn_up,
-    input  wire btn_down,
-    input  wire btn_stop,
-    input  wire btn_snooze,
+    input wire clk,
+    input wire blink_slow,
+    input wire set_en,
+    input wire armed,
+    input wire [1:0] view,
+    input wire [2:0] field,
+    input wire [4:0] cur_hour,
+    input wire [5:0] cur_min,
+    input wire btn_up,
+    input wire btn_down,
+    input wire btn_stop,
+    input wire btn_snooze,
     output wire ring,
     output wire [15:0] bcd,
     output wire [3:0]  dp
@@ -51,8 +51,8 @@ module alarm_mode (
         end
         if (ring & btn_stop) silenced <= 1'b1;
         if (ring & btn_snooze) begin
-            ring_h  <= snz_h;
-            ring_m  <= snz_m;
+            ring_h <= snz_h;
+            ring_m <= snz_m;
             snoozed <= 1'b1;
         end
         // editing the alarm time
@@ -65,10 +65,10 @@ module alarm_mode (
             end 
             else begin
                 if (btn_up) new_m = (alarm_m == 59) ? 6'd0 : alarm_m + 6'd1;
-                else        new_m = (alarm_m == 0)  ? 6'd59 : alarm_m - 6'd1;
+                else new_m = (alarm_m == 0)  ? 6'd59 : alarm_m - 6'd1;
             end
             alarm_h <= new_h;  alarm_m <= new_m;
-            ring_h  <= new_h;  ring_m  <= new_m;
+            ring_h <= new_h;  ring_m  <= new_m;
         end
     end
     //remaining time until the next ring (HH:MM)

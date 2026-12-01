@@ -2,9 +2,9 @@ module digital_clock_top #(
     parameter CYCLES_PER_CS = 1_000_000,   
     parameter DEBOUNCE_CYCLES = 1_000_000
 )(
-    input  wire clk,
-    input  wire [15:0] sw,
-    input  wire btnC, btnU, btnD, btnL, btnR,
+    input wire clk,
+    input wire [15:0] sw,
+    input wire btnC, btnU, btnD, btnL, btnR,
     output wire [6:0] seg,
     output wire dp,
     output wire [3:0] an,
@@ -22,7 +22,7 @@ module digital_clock_top #(
 
     wire mode_clock = (mode == 2'b00);
     wire mode_alarm = (mode == 2'b01);
-    wire mode_stop  = (mode == 2'b10);
+    wire mode_stop = (mode == 2'b10);
     wire mode_timer = (mode == 2'b11);
 
     // slow ticks
@@ -45,12 +45,12 @@ module digital_clock_top #(
     wire l_free = p_l & ~alarm_ring;
 
     // MODE 00 : clock
-    wire [4:0]  hour, day;
-    wire [5:0]  minute, second;
-    wire [3:0]  month;
+    wire [4:0] hour, day;
+    wire [5:0] minute, second;
+    wire [3:0] month;
     wire [13:0] year;
     wire [15:0] bcd_clk;
-    wire [3:0]  dp_clk;
+    wire [3:0] dp_clk;
     clock_mode u_clock (
         .clk(clk), .tick_sec(tick_sec), .blink_slow(blink_slow),
         .set_en(set_sw & mode_clock), .view(view), .field(field), .fmt12(fmt12),
@@ -60,7 +60,7 @@ module digital_clock_top #(
 
     // MODE 01 : alarm 
     wire [15:0] bcd_alm;
-    wire [3:0]  dp_alm;
+    wire [3:0] dp_alm;
     alarm_mode u_alarm (
         .clk(clk), .blink_slow(blink_slow),
         .set_en(set_sw & mode_alarm), .armed(armed), .view(view), .field(field),
@@ -71,7 +71,7 @@ module digital_clock_top #(
 
     // MODE 10 : stopwatch 
     wire [15:0] bcd_sw;
-    wire [3:0]  dp_sw, lap_leds;
+    wire [3:0] dp_sw, lap_leds;
     stopwatch_mode u_stopwatch (
         .clk(clk), .tick_cs(tick_cs), .blink_slow(blink_slow),
         .view(view), .lap_sel(field[1:0]),
@@ -80,8 +80,8 @@ module digital_clock_top #(
 
     // MODE 11 : timer
     wire [15:0] bcd_tmr, timer_bar;
-    wire [3:0]  dp_tmr;
-    wire        timer_done;
+    wire [3:0] dp_tmr;
+    wire timer_done;
     timer_mode u_timer (
         .clk(clk), .tick_sec(tick_sec), .blink_slow(blink_slow),
         .set_en(set_sw & mode_timer), .view(view), .field(field),
@@ -92,11 +92,11 @@ module digital_clock_top #(
 
     // display multiplexer (conditional operator) 
     wire [15:0] bcd_sel = (mode == 2'b00) ? bcd_clk : (mode == 2'b01) ? bcd_alm : (mode == 2'b10) ? bcd_sw  : bcd_tmr;
-    wire [3:0]  dp_sel  = (mode == 2'b00) ? dp_clk : (mode == 2'b01) ? dp_alm : (mode == 2'b10) ? dp_sw  : dp_tmr;
+    wire [3:0] dp_sel = (mode == 2'b00) ? dp_clk : (mode == 2'b01) ? dp_alm : (mode == 2'b10) ? dp_sw  : dp_tmr;
 
     // digits blink slowly while a value is being edited
     wire editing = set_sw & ~mode_stop;
-    wire blank   = editing & ~blink_slow;
+    wire blank = editing & ~blink_slow;
 
     display_driver u_display (
         .clk(clk), .bcd(bcd_sel), .dp_in(dp_sel), .blank(blank), .brightness(bright),
@@ -105,7 +105,6 @@ module digital_clock_top #(
     // alerts: LEDs
     wire chime = chime_en & (minute == 0) & (second < 2);     
     wire alert = alarm_ring | timer_done | chime;
-
     wire [15:0] led_idle = timer_bar | {mode, 14'b0} | (mode_stop ? {12'b0, lap_leds} : 16'b0);
     assign led = alert ? (blink_fast ? 16'hFFFF : 16'h0000) : led_idle;
 endmodule

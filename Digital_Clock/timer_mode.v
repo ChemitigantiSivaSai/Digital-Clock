@@ -1,22 +1,22 @@
 module timer_mode (
-    input  wire clk,
-    input  wire tick_sec,
-    input  wire blink_slow,
-    input  wire set_en,
-    input  wire [1:0] view,
-    input  wire [2:0] field,
-    input  wire btn_up,
-    input  wire btn_down,
-    input  wire btn_start,
-    input  wire btn_restore,
-    input  wire btn_clear,
+    input wire clk,
+    input wire tick_sec,
+    input wire blink_slow,
+    input wire set_en,
+    input wire [1:0] view,
+    input wire [2:0] field,
+    input wire btn_up,
+    input wire btn_down,
+    input wire btn_start,
+    input wire btn_restore,
+    input wire btn_clear,
     output wire [15:0] bcd,
     output wire [3:0] dp,
     output wire done,
     output wire [15:0] bar
 );
-    reg [6:0] hour;     reg [5:0] minute;     reg [5:0] second;      // running value
-    reg [6:0] p_hour;   reg [5:0] p_min;      reg [5:0] p_sec;       // preset (last set value)
+    reg [6:0] hour;   reg [5:0] minute; reg [5:0] second;      // running value
+    reg [6:0] p_hour; reg [5:0] p_min;  reg [5:0] p_sec;       // preset (last set value)
     reg running, finished;
 
     initial begin
@@ -89,12 +89,12 @@ module timer_mode (
     wire [6:0] right_val = show_hm ? {1'b0, minute} : {1'b0, second};
 
     wire [3:0] l_tens, l_ones, r_tens, r_ones;
-    two_digit u_left  (.value(left_val),  .tens(l_tens), .ones(l_ones));
+    two_digit u_left (.value(left_val),  .tens(l_tens), .ones(l_ones));
     two_digit u_right (.value(right_val), .tens(r_tens), .ones(r_ones));
 
     assign bcd = {l_tens, l_ones, r_tens, r_ones};
     wire colon = running ? blink_slow : 1'b1;
-    assign dp  = {1'b0, colon, 2'b00};
+    assign dp = {1'b0, colon, 2'b00};
 
     // LED bar for the last 16 seconds: n seconds left -> n LEDs on
     wire [16:0] bar_full = (17'd1 << second) - 17'd1;

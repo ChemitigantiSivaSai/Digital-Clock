@@ -20,7 +20,7 @@ module clock_mode (
     // power-up date and time: 01/01/2026 00:00:00
     initial begin
         hour = 0; minute = 0; second = 0;
-        day = 1;  month = 1;  year = 2026;
+        day = 1; month = 1; year = 2026;
     end
 
     // calendar helpers
@@ -37,7 +37,7 @@ module clock_mode (
     end
 
     // time keeping + editing 
-    wire edit_up   = set_en & btn_up;
+    wire edit_up = set_en & btn_up;
     wire edit_down = set_en & btn_down;
 
     always @(posedge clk) begin
@@ -67,7 +67,6 @@ module clock_mode (
                     minute <= 0;
                     if (hour == 23) begin
                         hour <= 0;
-                        // midnight: move the calendar
                         if (day >= days_in_month) begin
                             day <= 1;
                             if (month == 12) begin
@@ -93,10 +92,11 @@ module clock_mode (
             case (field)
                 3'd0, 3'd1: shown = 2'b00;     // HH:MM
                 3'd2, 3'd3: shown = 2'b10;     // DD:MM
-                3'd4:       shown = 2'b11;     // YYYY
-                default:    shown = 2'b01;     // MM:SS
+                3'd4: shown = 2'b11;           // YYYY
+                default: shown = 2'b01;        // MM:SS
             endcase
-        end else shown = view;
+        end 
+        else shown = view;
     end
 
     // 12-hour conversion: 0 -> 12, 13..23 -> 1..11
@@ -107,14 +107,14 @@ module clock_mode (
     reg [6:0] left_val, right_val;
     always @(*) begin
         case (shown)
-            2'b00:   begin left_val = hour_shown; right_val = minute; end
-            2'b01:   begin left_val = minute;     right_val = second; end
-            default: begin left_val = day;        right_val = month;  end
+            2'b00: begin left_val = hour_shown; right_val = minute; end
+            2'b01: begin left_val = minute; right_val = second; end
+            default: begin left_val = day; right_val = month;  end
         endcase
     end
 
     wire [3:0] l_tens, l_ones, r_tens, r_ones;
-    two_digit u_left  (.value(left_val),  .tens(l_tens), .ones(l_ones));
+    two_digit u_left (.value(left_val),  .tens(l_tens), .ones(l_ones));
     two_digit u_right (.value(right_val), .tens(r_tens), .ones(r_ones));
 
     wire [3:0] y_th, y_hu, y_te, y_on;
@@ -124,5 +124,5 @@ module clock_mode (
 
     // colon = dot of 2nd digit from left: blinks for time, steady for date
     wire colon = (shown == 2'b10) ? 1'b1 : blink_slow;
-    assign dp  = (shown == 2'b11) ? 4'b0000 : {1'b0, colon, 1'b0, (shown == 2'b00) & fmt12 & pm};
+    assign dp = (shown == 2'b11) ? 4'b0000 : {1'b0, colon, 1'b0, (shown == 2'b00) & fmt12 & pm};
 endmodule

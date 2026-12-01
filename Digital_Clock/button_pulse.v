@@ -1,8 +1,8 @@
 module button_pulse #(
     parameter DEBOUNCE_CYCLES = 1_000_000    
 )(
-    input  wire clk,
-    input  wire btn_in,
+    input wire clk,
+    input wire btn_in,
     output wire pulse
 );
     reg sync0 = 0, sync1 = 0;     

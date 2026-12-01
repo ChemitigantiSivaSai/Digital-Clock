@@ -1,7 +1,7 @@
 module tick_generator #(
     parameter CYCLES_PER_CS = 1_000_000  // 100 MHz * 10 ms
 )(
-    input  wire clk,
+    input wire clk,
     output wire tick_cs,
     output wire tick_sec,
     output wire blink_slow,
@@ -25,7 +25,7 @@ module tick_generator #(
         end
     end
 
-    assign tick_sec   = tick_cs & (cs_count == 99);// 100th centisecond
+    assign tick_sec = tick_cs & (cs_count == 99);  // 100th centisecond
     assign blink_slow = (cs_count < 50);           // 0.5 s on, 0.5 s off
     assign blink_fast = ((cs_count % 20) < 10);    // 0.1 s on, 0.1 s off
 endmodule

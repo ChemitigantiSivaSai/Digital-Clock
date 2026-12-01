@@ -1,12 +1,12 @@
 module stopwatch_mode (
-    input  wire clk,
-    input  wire tick_cs,
-    input  wire blink_slow,
-    input  wire [1:0] view,
-    input  wire [1:0] lap_sel,
-    input  wire btn_start,
-    input  wire btn_lap,
-    input  wire btn_reset,
+    input wire clk,
+    input wire tick_cs,
+    input wire blink_slow,
+    input wire [1:0] view,
+    input wire [1:0] lap_sel,
+    input wire btn_start,
+    input wire btn_lap,
+    input wire btn_reset,
     output wire [15:0] bcd,
     output wire [3:0] dp,
     output wire [3:0] lap_leds
@@ -73,13 +73,13 @@ module stopwatch_mode (
     wire [19:0] shown_time = view[1] ? lap_value : {min, sec, cs};
     wire [6:0] s_min = shown_time[19:13];
     wire [5:0] s_sec = shown_time[12:7];
-    wire [6:0] s_cs  = shown_time[6:0];
+    wire [6:0] s_cs = shown_time[6:0];
 
-    wire [6:0] left_val  = view[0] ? s_min : {1'b0, s_sec};
+    wire [6:0] left_val = view[0] ? s_min : {1'b0, s_sec};
     wire [6:0] right_val = view[0] ? {1'b0, s_sec} : s_cs;
 
     wire [3:0] l_tens, l_ones, r_tens, r_ones;
-    two_digit u_left  (.value(left_val),  .tens(l_tens), .ones(l_ones));
+    two_digit u_left (.value(left_val),  .tens(l_tens), .ones(l_ones));
     two_digit u_right (.value(right_val), .tens(r_tens), .ones(r_ones));
 
     assign bcd = {l_tens, l_ones, r_tens, r_ones};
@@ -88,6 +88,6 @@ module stopwatch_mode (
     wire colon = view[0] ? ((running & ~view[1]) ? blink_slow : 1'b1) : 1'b1;
     assign dp  = {1'b0, colon, 2'b00};
 
-    // thermometer: 0 laps -> 0000, 1 -> 0001, 2 -> 0011, 3 -> 0111, 4 -> 1111
+    // LED: 0 laps -> 0000, 1 -> 0001, 2 -> 0011, 3 -> 0111, 4 -> 1111
     assign lap_leds = ~(4'b1111 << lap_count);
 endmodule
